@@ -31,7 +31,7 @@
     }
     @if (crate.contains_rare?.length) {
       <section class="rarity-group rare-group">
-        <div class="rarity-heading"><span class="rarity-indicator" style="background:#e8c66a"></span><h3>Rare Special Items</h3><span>{{ crate.contains_rare.length }} ITEMS</span></div>
+        <div class="rarity-heading"><span class="rarity-indicator" style="background:#e8c66a"></span><h3>Rare Special Items</h3><span>{{ crate.contains_rare?.length ?? 0 }} ITEMS</span></div>
         <div class="drop-grid">
           @for (item of crate.contains_rare; track trackItem($index, item)) {
             <article class="drop-card rare-card">
