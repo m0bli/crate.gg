@@ -56,23 +56,30 @@ export class DemoEconomyService {
     const pool = [...regular, ...rare];
     if (!pool.length) return null;
 
-    const weighted = pool.map((item) => {
-      const rarity = (item.rarity?.name ?? '').toLowerCase();
-      const weight = rarity.includes('mil-spec') ? 7992
+    const groups = new Map<string, { items: CsgoCrateItem[]; weight: number }>();
+    for (const item of pool) {
+      const isRareSpecial = rare.some((entry) => entry.id === item.id);
+      const rarity = (item.rarity?.name ?? 'unknown').toLowerCase();
+      const key = isRareSpecial ? 'rare-special' : rarity;
+      const weight = isRareSpecial ? 26
+        : rarity.includes('mil-spec') ? 7992
         : rarity.includes('restricted') ? 1598
         : rarity.includes('classified') ? 320
         : rarity.includes('covert') ? 64
-        : rarity.includes('extraordinary') || rarity.includes('contraband') ? 1
-        : rare.some((entry) => entry.id === item.id) ? 26 : 100;
-      return { item, weight };
-    });
-    const total = weighted.reduce((sum, entry) => sum + entry.weight, 0);
-    let roll = Math.random() * total;
-    for (const entry of weighted) {
-      roll -= entry.weight;
-      if (roll <= 0) return entry.item;
+        : rarity.includes('extraordinary') || rarity.includes('contraband') ? 1 : 100;
+      const group = groups.get(key) ?? { items: [], weight };
+      group.items.push(item);
+      groups.set(key, group);
     }
-    return weighted[weighted.length - 1].item;
+    const weighted = [...groups.values()];
+    const total = weighted.reduce((sum, group) => sum + group.weight, 0);
+    let roll = Math.random() * total;
+    for (const group of weighted) {
+      roll -= group.weight;
+      if (roll <= 0) return group.items[Math.floor(Math.random() * group.items.length)];
+    }
+    const lastGroup = weighted[weighted.length - 1];
+    return lastGroup.items[Math.floor(Math.random() * lastGroup.items.length)];
   }
 
   completeOpening(crate: CsgoCrate, item: CsgoCrateItem, cost: number): void {
