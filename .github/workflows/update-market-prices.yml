@@ -15,22 +15,77 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Fetch latest CS2 prices
+      - name: Fetch prices for cases and their possible drops
         env:
           CS2SH_API_KEY: ${{ secrets.CS2SH_API_KEY }}
         run: |
+          set -euo pipefail
           if [ -z "$CS2SH_API_KEY" ]; then
             echo "::error::Add CS2SH_API_KEY in Settings > Secrets and variables > Actions."
             exit 1
           fi
+
           mkdir -p public/data
           curl --fail --silent --show-error --compressed \
             -H "Authorization: Bearer $CS2SH_API_KEY" \
             -H "Accept-Encoding: gzip" \
-            "https://api.cs2.sh/v1/prices/latest?currency=EUR&sources=steam,csfloat,skinport,buff,youpin,c5game" \
-            -o public/data/market-prices.json
-          node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('public/data/market-prices.json','utf8'));if(!d.items||!d.currency)process.exit(1);console.log('Saved',Object.keys(d.items).length,'priced items in',d.currency)"
+            "https://api.cs2.sh/v1/schema" -o /tmp/cs2-schema.json
+          curl --fail --silent --show-error \
+            "https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/crates.json" \
+            -o /tmp/crates.json
 
+          node <<'NODE'
+          const fs = require('fs');
+          const schemaPayload = JSON.parse(fs.readFileSync('/tmp/cs2-schema.json', 'utf8'));
+          const schema = schemaPayload.items ?? schemaPayload;
+          const crates = JSON.parse(fs.readFileSync('/tmp/crates.json', 'utf8'))
+            .filter((crate) => crate.type?.toLowerCase() === 'case');
+          const caseNames = new Set(crates.map((crate) => crate.name.trim().toLowerCase()));
+          const names = Object.entries(schema)
+            .filter(([name, item]) => {
+              const containers = (item.containers ?? []).map((value) => String(value).trim().toLowerCase());
+              return (item.category === 'skin' && containers.some((value) => caseNames.has(value)))
+                || (item.category === 'container' && caseNames.has(name.trim().toLowerCase()));
+            })
+            .map(([name, item]) => item.market_hash_name ?? name);
+          const uniqueNames = [...new Set(names)];
+          fs.writeFileSync('/tmp/market-items.json', JSON.stringify(uniqueNames));
+          console.log('Selected', uniqueNames.length, 'market names from', crates.length, 'weapon cases.');
+          NODE
+
+          : > /tmp/market-prices.json
+          node <<'NODE'
+          const fs = require('fs');
+          const names = JSON.parse(fs.readFileSync('/tmp/market-items.json', 'utf8'));
+          fs.writeFileSync('/tmp/market-batches.json', JSON.stringify(
+            Array.from({ length: Math.ceil(names.length / 100) }, (_, index) => names.slice(index * 100, (index + 1) * 100))
+          ));
+          NODE
+
+          node <<'NODE'
+          const fs = require('fs');
+          const batches = JSON.parse(fs.readFileSync('/tmp/market-batches.json', 'utf8'));
+          fs.writeFileSync('/tmp/market-batch-count', String(batches.length));
+          NODE
+
+          BATCH_COUNT="$(cat /tmp/market-batch-count)"
+          node -e "fs=require('fs');const b=JSON.parse(fs.readFileSync('/tmp/market-batches.json'));b.forEach((v,i)=>fs.writeFileSync('/tmp/market-batch-'+i+'.json',JSON.stringify({items:v,sources:['steam','csfloat','skinport','buff','youpin','c5game'],currency:'EUR'})))"
+          node -e "fs=require('fs');fs.writeFileSync('/tmp/merged-prices.json',JSON.stringify({response_time:new Date().toISOString(),currency:'EUR',items:{}}))"
+
+          for ((i=0; i<BATCH_COUNT; i++)); do
+            curl --fail --silent --show-error --compressed \
+              -X POST "https://api.cs2.sh/v1/prices/latest" \
+              -H "Authorization: Bearer $CS2SH_API_KEY" \
+              -H "Accept-Encoding: gzip" \
+              -H "Content-Type: application/json" \
+              --data-binary "@/tmp/market-batch-$i.json" \
+              -o "/tmp/price-response-$i.json"
+            node -e "const fs=require('fs');const p='/tmp/merged-prices.json';const m=JSON.parse(fs.readFileSync(p));const r=JSON.parse(fs.readFileSync('/tmp/price-response-$i.json'));Object.assign(m.items,r.items||{});m.response_time=r.response_time||m.response_time;fs.writeFileSync(p,JSON.stringify(m))"
+          done
+
+          cp /tmp/merged-prices.json public/data/market-prices.json
+          node -e "const d=JSON.parse(require('fs').readFileSync('public/data/market-prices.json'));console.log('Saved',Object.keys(d.items).length,'market items in',d.currency)"
+      
       - name: Commit refreshed snapshot
         run: |
           git config user.name "github-actions[bot]"
