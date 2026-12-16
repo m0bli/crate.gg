@@ -1,0 +1,44 @@
+name: Update CS2 market prices
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Fetch latest CS2 prices
+        env:
+          CS2SH_API_KEY: ${{ secrets.CS2SH_API_KEY }}
+        run: |
+          if [ -z "$CS2SH_API_KEY" ]; then
+            echo "::error::Add CS2SH_API_KEY in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          mkdir -p public/data
+          curl --fail --silent --show-error --compressed \
+            -H "Authorization: Bearer $CS2SH_API_KEY" \
+            -H "Accept-Encoding: gzip" \
+            "https://api.cs2.sh/v1/prices/latest?currency=EUR&sources=steam,csfloat,skinport,buff,youpin,c5game" \
+            -o public/data/market-prices.json
+          node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('public/data/market-prices.json','utf8'));if(!d.items||!d.currency)process.exit(1);console.log('Saved',Object.keys(d.items).length,'priced items in',d.currency)"
+
+      - name: Commit refreshed snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/market-prices.json
+          if git diff --cached --quiet; then
+            echo "Market prices are unchanged."
+          else
+            git commit -m "chore: refresh CS2 market prices"
+            git push
+          fi
