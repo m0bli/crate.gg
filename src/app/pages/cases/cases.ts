@@ -3,7 +3,6 @@ import { AsyncPipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BehaviorSubject, combineLatest, map, of, catchError, startWith } from 'rxjs';
 import { CsgoApiService, CsgoCrate } from '../../services/csgo-api';
-import { DemoEconomyService } from '../../services/demo-economy';
 import { Cs2PricesService, MarketPriceQuote } from '../../services/cs2-prices';
 
 @Component({
@@ -15,7 +14,6 @@ import { Cs2PricesService, MarketPriceQuote } from '../../services/cs2-prices';
 })
 export class CasesComponent {
   private readonly api = inject(CsgoApiService);
-  private readonly economy = inject(DemoEconomyService);
   private readonly prices = inject(Cs2PricesService);
   readonly marketSnapshot$ = this.prices.snapshot$;
   private readonly searchSubject = new BehaviorSubject('');
