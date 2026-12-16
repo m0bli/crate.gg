@@ -17,52 +17,42 @@
         <div class="eyebrow"><span class="eyebrow-line"></span> CONTAINER CONTENTS</div>
         <h2>Items in this <span>case.</span></h2>
       </div>
-      <span class="drop-count">{{ (crate.contains?.length ?? 0) + (crate.contains_rare?.length ? 1 : 0) }} ITEMS</span>
+      <span class="drop-count">{{ (crate.contains?.length ?? 0) + (getRareItem(crate) ? 1 : 0) }} ITEMS</span>
     </div>
 
     <section class="rarity-group">
       <div class="rarity-heading">
         <span class="rarity-indicator" style="background:#9eaa9b"></span>
         <h3>Items</h3>
-        <span>{{ crate.contains?.length ?? 0 }} ITEMS</span>
+        <span>{{ (crate.contains?.length ?? 0) + (getRareItem(crate) ? 1 : 0) }} ITEMS</span>
       </div>
-      @if (crate.contains?.length) {
-        <div class="drop-grid">
-          @for (item of getItems(crate); track trackItem($index, item)) {
-            <article class="drop-card" [style.--rarity-color]="item.rarity?.color ?? '#9aa397'">
-              <div class="drop-image"><img [src]="item.image" [alt]="item.name" loading="lazy" /></div>
-              <div class="drop-info">
-                <strong>{{ item.name }}</strong>
-                <span>{{ item.rarity?.name ?? 'Unknown rarity' }}</span>
-              </div>
-            </article>
-          }
-        </div>
-      } @else {
-        <div class="empty-drops">The API does not provide standard drop items for this case.</div>
-      }
-    </section>
-
-    @if (getRareItem(crate); as rareItem) {
-      <section class="rare-summary">
-        <div class="rarity-heading">
-          <span class="rarity-indicator" style="background:#e8c66a"></span>
-          <h3>Rare Special Item</h3>
-          @if (getAdditionalRareCount(crate) > 0) {
-            <span class="rare-more">+{{ getAdditionalRareCount(crate) }}</span>
-          }
-        </div>
-        <div class="drop-grid rare-grid">
-          <article class="drop-card rare-card">
-            <div class="drop-image"><img [src]="rareItem.image" [alt]="rareItem.name" loading="lazy" /></div>
+      <div class="drop-grid">
+        @for (item of getItems(crate); track trackItem($index, item)) {
+          <article class="drop-card" [style.--rarity-color]="item.rarity?.color ?? '#9aa397'">
+            <div class="drop-image"><img [src]="item.image" [alt]="item.name" loading="lazy" /></div>
             <div class="drop-info">
-              <strong>{{ rareItem.name }}</strong>
-              <span>Rare Special Item</span>
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.rarity?.name ?? 'Unknown rarity' }}</span>
             </div>
           </article>
-        </div>
-      </section>
-    }
+        }
+        @if (getRareItem(crate); as rareItem) {
+          <article class="drop-card rare-card">
+            <div class="drop-image"><img [src]="rareItem.image" [alt]="rareItem.name" loading="lazy" /></div>
+            <div class="drop-info rare-drop-info">
+              <strong>{{ rareItem.name }}</strong>
+              <div class="rare-drop-meta">
+                <span>Rare Special Item</span>
+                <span class="rare-total-count">{{ getRareItemCount(crate) }} TOTAL</span>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+      @if (!(crate.contains?.length) && !getRareItem(crate)) {
+        <div class="empty-drops">The API does not provide drop items for this case.</div>
+      }
+    </section>
   </section>
 } @else {
   <div class="empty-drops"><h2>Case not found</h2><p>This weapon case could not be loaded from the API.</p><a routerLink="/cases">Return to weapon cases</a></div>

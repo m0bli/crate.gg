@@ -54,8 +54,8 @@ export class CaseDetailsComponent {
     return crate.contains_rare?.[0] ?? null;
   }
 
-  getAdditionalRareCount(crate: CsgoCrate): number {
-    return Math.max((crate.contains_rare?.length ?? 0) - 1, 0);
+  getRareItemCount(crate: CsgoCrate): number {
+    return crate.contains_rare?.length ?? 0;
   }
 
   trackItem(_index: number, item: CsgoCrateItem): string {
