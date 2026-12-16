@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { AsyncPipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { map } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, of, catchError, startWith } from 'rxjs';
 import { CsgoApiService, CsgoCrate } from '../../services/csgo-api';
 
 @Component({
@@ -13,19 +13,30 @@ import { CsgoApiService, CsgoCrate } from '../../services/csgo-api';
 })
 export class CasesComponent {
   private readonly api = inject(CsgoApiService);
-  searchTerm = '';
-  selectedType = 'all';
+  private readonly searchSubject = new BehaviorSubject('');
+  private readonly typeSubject = new BehaviorSubject('all');
 
-  readonly filteredCrates$ = this.api.crates$.pipe(map((crates) => crates.filter((crate) => {
-    const term = this.searchTerm.trim().toLowerCase();
-    const matchesSearch = !term || crate.name.toLowerCase().includes(term);
-    const name = crate.name.toLowerCase();
-    const matchesType = this.selectedType === 'all'
-      || (this.selectedType === 'cases' && name.includes('case'))
-      || (this.selectedType === 'capsules' && name.includes('capsule'))
-      || (this.selectedType === 'collections' && (name.includes('collection') || name.includes('package')));
-    return matchesSearch && matchesType;
-  })));
+  get searchTerm(): string { return this.searchSubject.value; }
+  set searchTerm(value: string) { this.searchSubject.next(value); }
+  get selectedType(): string { return this.typeSubject.value; }
+  set selectedType(value: string) { this.typeSubject.next(value); }
+
+  readonly filteredCrates$ = combineLatest([
+    this.api.crates$.pipe(catchError(() => of([] as CsgoCrate[]))),
+    this.searchSubject.pipe(startWith('')),
+    this.typeSubject.pipe(startWith('all'))
+  ]).pipe(map(([crates, termValue, type]) => {
+    const term = termValue.trim().toLowerCase();
+    return crates.filter((crate) => {
+      const name = crate.name.toLowerCase();
+      const matchesSearch = !term || name.includes(term);
+      const matchesType = type === 'all'
+        || (type === 'cases' && name.includes('case'))
+        || (type === 'capsules' && name.includes('capsule'))
+        || (type === 'collections' && (name.includes('collection') || name.includes('package')));
+      return matchesSearch && matchesType;
+    });
+  }));
 
   trackCrate(_index: number, crate: CsgoCrate): string { return crate.id; }
 }
