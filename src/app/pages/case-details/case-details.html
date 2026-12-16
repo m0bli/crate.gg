@@ -5,8 +5,16 @@
       <div class="eyebrow"><span class="eyebrow-line"></span> WEAPON CASE DETAILS</div>
       <h1>{{ crate.name }}</h1>
       <p>Explore every item that can drop from this container, ordered from the lowest to the highest rarity.</p>
-      <div class="case-purchase-row"><div class="case-cost"><small>DEMO OPEN PRICE</small><strong>¢ {{ casePrice(crate) | number:'1.2-2' }}</strong></div><button class="open-button" type="button" [disabled]="isOpening" (click)="openCase(crate)">{{ isOpening ? 'OPENING…' : 'OPEN CASE' }} <span>↗</span></button></div>
-      <small class="open-note">Balance: ¢ {{ ((balance$ | async) ?? 0) | number:'1.2-2' }} · One opening deducts the displayed demo price.</small>
+      <div class="case-purchase-row">
+        <div class="case-cost"><small>LIVE MARKET PRICE</small>
+          @if (marketSnapshot$ | async) {
+            @if (caseQuote(crate); as quote) { <strong>{{ quote.price | number:'1.2-2' }} {{ quote.currency }}</strong><small>Lowest ask · {{ quote.source }}</small> }
+            @else { <strong>Unavailable</strong><small>No matching market listing</small> }
+          } @else { <strong>Loading…</strong> }
+        </div>
+        <button class="open-button" type="button" [disabled]="isOpening || !(caseQuote(crate))" (click)="openCase(crate)">{{ isOpening ? 'OPENING…' : 'OPEN CASE' }} <span>↗</span></button>
+      </div>
+      <small class="open-note">Balance: ¢ {{ ((balance$ | async) ?? 0) | number:'1.2-2' }} · The live market price is deducted from demo balance.</small>
       @if (openingError) { <p class="opening-error" role="alert">{{ openingError }}</p> }
     </div>
     <div class="case-hero-art"><div class="case-art-glow"></div><img [src]="crate.image" [alt]="crate.name" /></div>
@@ -19,8 +27,10 @@
         <div class="roulette-window"><div class="roulette-marker"></div><div class="roulette-track">@for (item of reelItems; track $index) { <article class="roulette-item" [style.--rarity-color]="item.rarity?.color ?? '#9aa397'"><img [src]="item.image" [alt]="item.name" /><span>{{ item.name }}</span></article> }</div></div>
         <p class="roulette-hint">The reel is spinning…</p>
       } @else if (wonItem) {
-        <div class="winner-card" [style.--rarity-color]="wonItem.rarity?.color ?? '#b7f36b'"><img [src]="wonItem.image" [alt]="wonItem.name" /><div><span>{{ wonItem.rarity?.name ?? 'Unknown rarity' }}</span><h2>{{ wonItem.name }}</h2><small>Added to your inventory</small></div></div>
-        <button class="open-again" type="button" (click)="openCase(crate)" [disabled]="isOpening">OPEN AGAIN · ¢ {{ casePrice(crate) | number:'1.2-2' }}</button>
+        <div class="winner-card" [style.--rarity-color]="wonItem.rarity?.color ?? '#b7f36b'"><img [src]="wonItem.image" [alt]="wonItem.name" /><div><span>{{ wonItem.rarity?.name ?? 'Unknown rarity' }}</span><h2>{{ wonItem.name }}</h2>
+          @if (marketSnapshot$ | async) { @if (itemQuote(wonItem); as quote) { <small>Market value: {{ quote.price | number:'1.2-2' }} {{ quote.currency }}</small> } }
+          <small>Added to your inventory</small></div></div>
+        <button class="open-again" type="button" (click)="openCase(crate)" [disabled]="isOpening || !(caseQuote(crate))">OPEN AGAIN · {{ casePrice(crate) | number:'1.2-2' }} {{ caseQuote(crate)?.currency }}</button>
       }
     </section>
   }
@@ -31,10 +41,14 @@
       <div class="rarity-heading"><span class="rarity-indicator" style="background:#9eaa9b"></span><h3>Items</h3><span>{{ (crate.contains?.length ?? 0) + (getRareItem(crate) ? 1 : 0) }} ITEMS</span></div>
       <div class="drop-grid">
         @for (item of getItems(crate); track trackItem($index, item)) {
-          <article class="drop-card" [style.--rarity-color]="item.rarity?.color ?? '#9aa397'"><div class="drop-image"><img [src]="item.image" [alt]="item.name" loading="lazy" /></div><div class="drop-info"><strong>{{ item.name }}</strong><span>{{ item.rarity?.name ?? 'Unknown rarity' }}</span></div></article>
+          <article class="drop-card" [style.--rarity-color]="item.rarity?.color ?? '#9aa397'"><div class="drop-image"><img [src]="item.image" [alt]="item.name" loading="lazy" /></div><div class="drop-info"><strong>{{ item.name }}</strong><span>{{ item.rarity?.name ?? 'Unknown rarity' }}</span>
+            @if (marketSnapshot$ | async) { @if (itemQuote(item); as quote) { <small class="market-item-price">{{ quote.isStartingAt ? 'FROM ' : '' }}{{ quote.price | number:'1.2-2' }} {{ quote.currency }} · {{ quote.source }}</small> } @else { <small class="market-price-missing">PRICE UNAVAILABLE</small> } }
+          </div></article>
         }
         @if (getRareItem(crate); as rareItem) {
-          <article class="drop-card rare-card"><div class="drop-image"><img [src]="rareItem.image" [alt]="rareItem.name" loading="lazy" /></div><div class="drop-info rare-drop-info"><strong>{{ rareItem.name }}</strong><div class="rare-drop-meta"><span>Rare Special Item</span><span class="rare-total-count">{{ getRareItemCount(crate) }} TOTAL</span></div></div></article>
+          <article class="drop-card rare-card"><div class="drop-image"><img [src]="rareItem.image" [alt]="rareItem.name" loading="lazy" /></div><div class="drop-info rare-drop-info"><strong>{{ rareItem.name }}</strong><div class="rare-drop-meta"><span>Rare Special Item</span><span class="rare-total-count">{{ getRareItemCount(crate) }} TOTAL</span></div>
+            @if (marketSnapshot$ | async) { @if (itemQuote(rareItem); as quote) { <small class="market-item-price">{{ quote.isStartingAt ? 'FROM ' : '' }}{{ quote.price | number:'1.2-2' }} {{ quote.currency }} · {{ quote.source }}</small> } @else { <small class="market-price-missing">PRICE UNAVAILABLE</small> } }
+          </div></article>
         }
       </div>
       @if (!(crate.contains?.length) && !getRareItem(crate)) { <div class="empty-drops">The API does not provide drop items for this case.</div> }
