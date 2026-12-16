@@ -1,0 +1,48 @@
+<a class="back-link" routerLink="/cases">← BACK TO WEAPON CASES</a>
+@if (case$ | async; as crate) {
+  <section class="case-hero">
+    <div class="case-hero-copy">
+      <div class="eyebrow"><span class="eyebrow-line"></span> WEAPON CASE DETAILS</div>
+      <h1>{{ crate.name }}</h1>
+      <p>Explore every item that can drop from this container, ordered by rarity.</p>
+      <button class="open-button" type="button" disabled aria-describedby="open-note">OPEN CASE <span>↗</span></button>
+      <small id="open-note" class="open-note">Case opening is not available yet.</small>
+    </div>
+    <div class="case-hero-art"><div class="case-art-glow"></div><img [src]="crate.image" [alt]="crate.name" /></div>
+  </section>
+  <section class="drops-section">
+    <div class="section-title"><div><div class="eyebrow"><span class="eyebrow-line"></span> CONTAINER CONTENTS</div><h2>Items in this <span>case.</span></h2></div><span class="drop-count">{{ (crate.contains?.length ?? 0) + (crate.contains_rare?.length ?? 0) }} ITEMS</span></div>
+    @if (crate.contains?.length) {
+      @for (group of getDropGroups(crate); track group.name) {
+        <section class="rarity-group">
+          <div class="rarity-heading"><span class="rarity-indicator" [style.background]="group.color"></span><h3 [style.color]="group.color">{{ group.name }}</h3><span>{{ group.items.length }} ITEMS</span></div>
+          <div class="drop-grid">
+            @for (item of group.items; track trackItem($index, item)) {
+              <article class="drop-card" [style.--rarity-color]="group.color">
+                <div class="drop-image"><img [src]="item.image" [alt]="item.name" loading="lazy" /></div>
+                <div class="drop-info"><strong>{{ item.name }}</strong><span>{{ group.name }}</span></div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+    } @else {
+      <div class="empty-drops">The API does not provide standard drop items for this case.</div>
+    }
+    @if (crate.contains_rare?.length) {
+      <section class="rarity-group rare-group">
+        <div class="rarity-heading"><span class="rarity-indicator" style="background:#e8c66a"></span><h3>Rare Special Items</h3><span>{{ crate.contains_rare.length }} ITEMS</span></div>
+        <div class="drop-grid">
+          @for (item of crate.contains_rare; track trackItem($index, item)) {
+            <article class="drop-card rare-card">
+              <div class="drop-image"><img [src]="item.image" [alt]="item.name" loading="lazy" /></div>
+              <div class="drop-info"><strong>{{ item.name }}</strong><span>Rare Special Item</span></div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  </section>
+} @else {
+  <div class="empty-drops"><h2>Case not found</h2><p>This weapon case could not be loaded from the API.</p><a routerLink="/cases">Return to weapon cases</a></div>
+}

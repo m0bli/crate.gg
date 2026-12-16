@@ -2,12 +2,23 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, shareReplay } from 'rxjs';
 
+export interface CsgoCrateItem {
+  id: string;
+  name: string;
+  image: string;
+  paint_index?: string | null;
+  phase?: string | null;
+  rarity?: { id?: string; name?: string; color?: string };
+}
+
 export interface CsgoCrate {
   id: string;
   name: string;
   image: string;
   description?: string;
   type?: string;
+  contains?: CsgoCrateItem[];
+  contains_rare?: CsgoCrateItem[];
 }
 
 export interface CsgoSkin {
