@@ -40,12 +40,12 @@ jobs:
           const schema = schemaPayload.items ?? schemaPayload;
           const crates = JSON.parse(fs.readFileSync('/tmp/crates.json', 'utf8'))
             .filter((crate) => crate.type?.toLowerCase() === 'case');
-          const caseNames = new Set(crates.map((crate) => crate.name.trim().toLowerCase()));
+          const caseNames = new Set(crates.map((crate) => (crate.market_hash_name ?? crate.name).trim().toLowerCase()));
           const names = Object.entries(schema)
             .filter(([name, item]) => {
               const containers = (item.containers ?? []).map((value) => String(value).trim().toLowerCase());
               return (item.category === 'skin' && containers.some((value) => caseNames.has(value)))
-                || (item.category === 'container' && caseNames.has(name.trim().toLowerCase()));
+                || (item.category === 'container' && caseNames.has((item.market_hash_name ?? name).trim().toLowerCase()));
             })
             .map(([name, item]) => item.market_hash_name ?? name);
           const uniqueNames = [...new Set(names)];
@@ -53,7 +53,6 @@ jobs:
           console.log('Selected', uniqueNames.length, 'market names from', crates.length, 'weapon cases.');
           NODE
 
-          : > /tmp/market-prices.json
           node <<'NODE'
           const fs = require('fs');
           const names = JSON.parse(fs.readFileSync('/tmp/market-items.json', 'utf8'));
@@ -69,8 +68,8 @@ jobs:
           NODE
 
           BATCH_COUNT="$(cat /tmp/market-batch-count)"
-          node -e "fs=require('fs');const b=JSON.parse(fs.readFileSync('/tmp/market-batches.json'));b.forEach((v,i)=>fs.writeFileSync('/tmp/market-batch-'+i+'.json',JSON.stringify({items:v,sources:['steam','csfloat','skinport','buff','youpin','c5game'],currency:'EUR'})))"
-          node -e "fs=require('fs');fs.writeFileSync('/tmp/merged-prices.json',JSON.stringify({response_time:new Date().toISOString(),currency:'EUR',items:{}}))"
+          node -e "const fs=require('fs');const b=JSON.parse(fs.readFileSync('/tmp/market-batches.json'));b.forEach((v,i)=>fs.writeFileSync('/tmp/market-batch-'+i+'.json',JSON.stringify({items:v,sources:['steam','csfloat','skinport','buff','youpin','c5game'],currency:'EUR'})))"
+          node -e "const fs=require('fs');fs.writeFileSync('/tmp/merged-prices.json',JSON.stringify({response_time:new Date().toISOString(),currency:'EUR',items:{}}))"
 
           for ((i=0; i<BATCH_COUNT; i++)); do
             curl --fail --silent --show-error --compressed \
