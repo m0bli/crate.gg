@@ -29,11 +29,12 @@ export class CasesComponent {
     const term = termValue.trim().toLowerCase();
     return crates.filter((crate) => {
       const name = crate.name.toLowerCase();
+      const kind = (crate.type ?? '').toLowerCase();
       const matchesSearch = !term || name.includes(term);
       const matchesType = type === 'all'
-        || (type === 'cases' && name.includes('case'))
-        || (type === 'capsules' && name.includes('capsule'))
-        || (type === 'collections' && (name.includes('collection') || name.includes('package')));
+        || (type === 'cases' && (kind === 'case' || name.includes('case')))
+        || (type === 'capsules' && (kind.includes('capsule') || name.includes('capsule')))
+        || (type === 'collections' && (kind.includes('package') || name.includes('package') || name.includes('collection')));
       return matchesSearch && matchesType;
     });
   }));
