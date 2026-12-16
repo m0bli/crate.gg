@@ -138,3 +138,22 @@
 .version-branch-icon { width: 13px; height: 13px; flex: 0 0 13px; color: #82927f; }
 .version-link:hover .version-branch-icon { color: #a8e96b; }
 .version-link .version span { margin-left: 5px; }
+
+/* Display the brand asset directly, preserving its transparent PNG background. */
+.brand-mark {
+  display: block;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
