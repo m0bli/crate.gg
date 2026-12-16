@@ -80,7 +80,20 @@ export class Cs2PricesService {
         const candidate = this.normalize(name);
         return candidate.startsWith(`${normalized} (`) || candidate === normalized;
       })
-      .map((name) => this.quoteFor(name, snapshot.items[name]))
+      .map((name) => {
+        const marketItem = snapshot.items[name];
+        if (item.phase && marketItem.variants) {
+          const phaseKey = Object.keys(marketItem.variants).find((key) =>
+            this.normalize(key) === this.normalize(item.phase ?? '')
+            || this.normalize(marketItem.variants?.[key].name ?? '') === this.normalize(item.phase ?? '')
+          );
+          const phase = phaseKey ? marketItem.variants[phaseKey] : undefined;
+          if (phase) {
+            return this.quoteFor(phase.market_hash_name ?? phase.name ?? `${name} | ${item.phase}`, phase);
+          }
+        }
+        return this.quoteFor(name, marketItem);
+      })
       .filter((quote): quote is MarketPriceQuote => quote !== null)
       .sort((a, b) => a.price - b.price);
 
