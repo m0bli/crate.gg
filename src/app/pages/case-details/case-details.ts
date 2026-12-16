@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { combineLatest, map, of, catchError, switchMap } from 'rxjs';
 import { CsgoApiService, CsgoCrate, CsgoCrateItem } from '../../services/csgo-api';
 import { DemoEconomyService } from '../../services/demo-economy';
+import { Cs2PricesService, MarketPriceQuote } from '../../services/cs2-prices';
 
 @Component({
   selector: 'app-case-details',
@@ -15,6 +16,8 @@ import { DemoEconomyService } from '../../services/demo-economy';
 export class CaseDetailsComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(CsgoApiService);
+  private readonly prices = inject(Cs2PricesService);
+  readonly marketSnapshot$ = this.prices.snapshot$;
   readonly economy = inject(DemoEconomyService);
   readonly balance$ = this.economy.balance$;
   isOpening = false;
@@ -41,14 +44,21 @@ export class CaseDetailsComponent {
 
   getRareItem(crate: CsgoCrate): CsgoCrateItem | null { return crate.contains_rare?.[0] ?? null; }
   getRareItemCount(crate: CsgoCrate): number { return crate.contains_rare?.length ?? 0; }
-  casePrice(crate: CsgoCrate): number { return this.economy.casePrice(crate); }
+  caseQuote(crate: CsgoCrate): MarketPriceQuote | null { return this.prices.priceForCrate(crate); }
+  itemQuote(item: CsgoCrateItem): MarketPriceQuote | null { return this.prices.priceForItem(item); }
+  casePrice(crate: CsgoCrate): number { return this.caseQuote(crate)?.price ?? 0; }
   trackItem(_index: number, item: CsgoCrateItem): string { return item.id; }
 
   openCase(crate: CsgoCrate): void {
     if (this.isOpening) return;
     this.openingError = '';
     this.wonItem = null;
-    const cost = this.casePrice(crate);
+    const quote = this.caseQuote(crate);
+    if (!quote) {
+      this.openingError = 'A live market price for this case is not available, so it cannot be opened.';
+      return;
+    }
+    const cost = quote.price;
     if (this.economy.balance < cost) {
       this.openingError = 'Not enough demo balance. Add funds in the top bar to open this case.';
       return;
