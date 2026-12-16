@@ -8,7 +8,7 @@
         <a class="crate-card" [routerLink]="['/cases', crate.id]">
           <div class="crate-art"><img [src]="crate.image" [alt]="crate.name" loading="lazy" /></div>
           <div class="crate-details"><h2>{{ crate.name }}</h2><span>WEAPON CASE</span></div>
-          <div class="crate-card-foot"><span class="api-tag">VIEW DROPS</span><span class="not-openable">View contents ↗</span></div>
+          <div class="crate-card-foot"><span class="api-tag">OPEN · ¢ {{ casePrice(crate) | number:'1.2-2' }}</span><span class="not-openable">View contents ↗</span></div>
         </a>
       }
     </section>

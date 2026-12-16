@@ -3,6 +3,7 @@ import { AsyncPipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BehaviorSubject, combineLatest, map, of, catchError, startWith } from 'rxjs';
 import { CsgoApiService, CsgoCrate } from '../../services/csgo-api';
+import { DemoEconomyService } from '../../services/demo-economy';
 
 @Component({
   selector: 'app-cases',
@@ -13,6 +14,7 @@ import { CsgoApiService, CsgoCrate } from '../../services/csgo-api';
 })
 export class CasesComponent {
   private readonly api = inject(CsgoApiService);
+  private readonly economy = inject(DemoEconomyService);
   private readonly searchSubject = new BehaviorSubject('');
 
   get searchTerm(): string {
@@ -35,6 +37,8 @@ export class CasesComponent {
       return crates.filter((crate) => !term || crate.name.toLowerCase().includes(term));
     })
   );
+
+  casePrice(crate: CsgoCrate): number { return this.economy.casePrice(crate); }
 
   trackCrate(_index: number, crate: CsgoCrate): string {
     return crate.id;
