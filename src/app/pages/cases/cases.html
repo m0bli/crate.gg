@@ -1,7 +1,20 @@
-<section class="page-intro"><div><div class="eyebrow"><span class="eyebrow-line"></span> EXPLORE THE COLLECTION</div><h1>Browse <span>cases.</span></h1><p>Discover containers and collections from Counter-Strike. Artwork and names are loaded live from the ByMykel community API.</p></div><div class="intro-count"><strong>LIVE DATA</strong><span>BYMYKEL · CS2</span></div></section>
-<section class="catalog-toolbar" aria-label="Catalogue filters"><label class="search-field"><span>⌕</span><input type="search" [value]="searchTerm" (input)="onSearchInput($any($event.target).value)" placeholder="Search cases, capsules..." aria-label="Search catalogue"></label><div class="filter-tabs" aria-label="Filter by type"><button type="button" [class.selected]="selectedType === 'all'" (click)="selectedType = 'all'">All items</button><button type="button" [class.selected]="selectedType === 'cases'" (click)="selectedType = 'cases'">Cases</button><button type="button" [class.selected]="selectedType === 'capsules'" (click)="selectedType = 'capsules'">Capsules</button><button type="button" [class.selected]="selectedType === 'collections'" (click)="selectedType = 'collections'">Packages</button></div></section>
+<section class="page-intro"><div><div class="eyebrow"><span class="eyebrow-line"></span> EXPLORE WEAPON CASES</div><h1>Browse <span>cases.</span></h1><p>Browse Counter-Strike weapon cases. Names and artwork are loaded live from the ByMykel community API.</p></div><div class="intro-count"><strong>LIVE DATA</strong><span>BYMYKEL · CS2</span></div></section>
+<section class="catalog-toolbar" aria-label="Search weapon cases"><label class="search-field"><span>⌕</span><input type="search" [value]="searchTerm" (input)="onSearchInput($any($event.target).value)" placeholder="Search weapon cases..." aria-label="Search weapon cases"></label></section>
 @if (filteredCrates$ | async; as crates) {
-  <div class="catalog-meta"><span>{{ crates.length | number }} ITEMS</span><span>Images and metadata provided by ByMykel CSGO-API</span></div>
-  @if (crates.length) { <section class="crate-grid" aria-label="Available containers">@for (crate of crates; track trackCrate($index, crate)) { <article class="crate-card"><div class="crate-art"><img [src]="crate.image" [alt]="crate.name" loading="lazy" /></div><div class="crate-details"><h2>{{ crate.name }}</h2><span>COUNTER-STRIKE CONTAINER</span></div><div class="crate-card-foot"><span class="api-tag">API ITEM</span><span class="not-openable">Preview only</span></div></article> }</section> }
-  @else { <div class="empty-state"><span class="empty-symbol">⌕</span><h2>No matching items</h2><p>Try a different search phrase or category.</p></div> }
-} @else { <div class="loading-state"><span class="loading-orb"></span><h2>Loading the collection</h2><p>Fetching the latest container data from ByMykel...</p></div> }
+  <div class="catalog-meta"><span>{{ crates.length | number }} WEAPON CASES</span><span>Images and metadata provided by ByMykel CSGO-API</span></div>
+  @if (crates.length) {
+    <section class="crate-grid" aria-label="Available weapon cases">
+      @for (crate of crates; track trackCrate($index, crate)) {
+        <article class="crate-card">
+          <div class="crate-art"><img [src]="crate.image" [alt]="crate.name" loading="lazy" /></div>
+          <div class="crate-details"><h2>{{ crate.name }}</h2><span>WEAPON CASE</span></div>
+          <div class="crate-card-foot"><span class="api-tag">API ITEM</span><span class="not-openable">Preview only</span></div>
+        </article>
+      }
+    </section>
+  } @else {
+    <div class="empty-state"><span class="empty-symbol">⌕</span><h2>No weapon cases found</h2><p>Try a different search phrase.</p></div>
+  }
+} @else {
+  <div class="loading-state"><span class="loading-orb"></span><h2>Loading weapon cases</h2><p>Fetching weapon case data from ByMykel...</p></div>
+}
