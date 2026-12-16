@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { BehaviorSubject, combineLatest, map, of, catchError, startWith } from 'rxjs';
 import { CsgoApiService, CsgoCrate } from '../../services/csgo-api';
 import { DemoEconomyService } from '../../services/demo-economy';
+import { Cs2PricesService, MarketPriceQuote } from '../../services/cs2-prices';
 
 @Component({
   selector: 'app-cases',
@@ -15,15 +16,12 @@ import { DemoEconomyService } from '../../services/demo-economy';
 export class CasesComponent {
   private readonly api = inject(CsgoApiService);
   private readonly economy = inject(DemoEconomyService);
+  private readonly prices = inject(Cs2PricesService);
+  readonly marketSnapshot$ = this.prices.snapshot$;
   private readonly searchSubject = new BehaviorSubject('');
 
-  get searchTerm(): string {
-    return this.searchSubject.value;
-  }
-
-  onSearchInput(value: string): void {
-    this.searchSubject.next(value);
-  }
+  get searchTerm(): string { return this.searchSubject.value; }
+  onSearchInput(value: string): void { this.searchSubject.next(value); }
 
   readonly filteredCrates$ = combineLatest([
     this.api.crates$.pipe(
@@ -38,9 +36,6 @@ export class CasesComponent {
     })
   );
 
-  casePrice(crate: CsgoCrate): number { return this.economy.casePrice(crate); }
-
-  trackCrate(_index: number, crate: CsgoCrate): string {
-    return crate.id;
-  }
+  casePrice(crate: CsgoCrate): MarketPriceQuote | null { return this.prices.priceForCrate(crate); }
+  trackCrate(_index: number, crate: CsgoCrate): string { return crate.id; }
 }
