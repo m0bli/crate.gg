@@ -1,0 +1,7 @@
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+@Component({ selector: 'app-profile', standalone: true, imports: [RouterLink], templateUrl: './profile.html', styleUrl: './profile.css' })
+export class ProfileComponent {
+  readonly username = 'Guest player';
+}
