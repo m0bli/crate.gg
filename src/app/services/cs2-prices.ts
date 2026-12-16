@@ -23,6 +23,7 @@ export interface MarketPriceQuote {
   currency: string;
   source: string;
   marketHashName: string;
+  isStartingAt?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -52,16 +53,19 @@ export class Cs2PricesService {
     const exact = this.findExact(item.name);
     if (exact) return exact;
 
-    // ByMykel's case-drop records usually omit the randomized wear. Show the
-    // lowest live listing across that skin's available wear variants as "from".
-    const prefix = `${this.normalize(item.name)} (`;
+    // Drop metadata omits randomized wear. Match supported wear variants and
+    // label the result as a starting price instead of implying exact wear.
+    const normalized = this.normalize(item.name);
     const matches = Object.keys(snapshot.items)
-      .filter((name) => this.normalize(name).startsWith(prefix))
+      .filter((name) => {
+        const candidate = this.normalize(name);
+        return candidate.startsWith(`${normalized} (`) || candidate === normalized;
+      })
       .map((name) => this.quoteFor(name, snapshot.items[name]))
       .filter((quote): quote is MarketPriceQuote => quote !== null)
       .sort((a, b) => a.price - b.price);
 
-    return matches[0] ?? null;
+    return matches[0] ? { ...matches[0], isStartingAt: true } : null;
   }
 
   private findExact(name: string): MarketPriceQuote | null {
