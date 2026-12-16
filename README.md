@@ -31,6 +31,12 @@ Open [http://localhost:4200](http://localhost:4200).
 
 Case opening, inventory population, account authentication and real item valuation are intentionally not implemented yet. ByMykel provides static game metadata and artwork, not market prices.
 
+note to self
+```
+ng build --base-href /crate.gg/
+npx angular-cli-ghpages --dir=dist/crate-gg/browser
+```
+
 ## Data source
 
 The app requests public JSON directly from:
