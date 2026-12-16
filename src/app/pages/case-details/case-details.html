@@ -16,7 +16,7 @@
     <section class="opening-panel" [class.is-spinning]="isOpening">
       <div class="opening-heading"><span class="eyebrow"><span class="eyebrow-line"></span> CASE OPENING</span><strong>{{ isOpening ? 'GOOD LUCK!' : 'YOU UNBOXED' }}</strong></div>
       @if (isOpening) {
-        <div class="roulette-window"><div class="roulette-marker"></div><div class="roulette-track" [style.--winner-index]="reelWinnerIndex">@for (item of reelItems; track $index) { <article class="roulette-item" [style.--rarity-color]="item.rarity?.color ?? '#9aa397'"><img [src]="item.image" [alt]="item.name" /><span>{{ item.name }}</span></article> }</div></div>
+        <div class="roulette-window"><div class="roulette-marker"></div><div class="roulette-track">@for (item of reelItems; track $index) { <article class="roulette-item" [style.--rarity-color]="item.rarity?.color ?? '#9aa397'"><img [src]="item.image" [alt]="item.name" /><span>{{ item.name }}</span></article> }</div></div>
         <p class="roulette-hint">The reel is spinning…</p>
       } @else if (wonItem) {
         <div class="winner-card" [style.--rarity-color]="wonItem.rarity?.color ?? '#b7f36b'"><img [src]="wonItem.image" [alt]="wonItem.name" /><div><span>{{ wonItem.rarity?.name ?? 'Unknown rarity' }}</span><h2>{{ wonItem.name }}</h2><small>Added to your inventory</small></div></div>
