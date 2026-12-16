@@ -13,5 +13,6 @@
 .roulette-track{position:absolute;top:0;left:50%;height:100%;padding:10px 0;transform:translateX(-900px);animation:case-reel-roll 5.6s cubic-bezier(.08,.72,.08,1) forwards;will-change:transform}
 .roulette-item{flex-basis:var(--roulette-card-width);min-width:var(--roulette-card-width)}
 @keyframes case-reel-roll{0%{transform:translateX(-900px)}100%{transform:translateX(-5106px)}}
-@media(max-width:760px){.roulette-window{--roulette-card-width:112px}.roulette-track{animation-name:case-reel-roll-mobile}}\n@keyframes case-reel-roll-mobile{0%{transform:translateX(-900px)}100%{transform:translateX(-4376px)}}
+@media(max-width:760px){.roulette-window{--roulette-card-width:112px}.roulette-track{animation-name:case-reel-roll-mobile}}
+@keyframes case-reel-roll-mobile{0%{transform:translateX(-900px)}100%{transform:translateX(-4376px)}}
 @media(prefers-reduced-motion:reduce){.roulette-track{animation-duration:5.6s;transition:none}}
