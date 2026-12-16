@@ -21,7 +21,6 @@ export class CaseDetailsComponent {
   reelItems: CsgoCrateItem[] = [];
   wonItem: CsgoCrateItem | null = null;
   openingError = '';
-  private openingTimer?: ReturnType<typeof setTimeout>;
 
   readonly case$ = this.route.paramMap.pipe(
     map((params) => params.get('id')),
@@ -63,7 +62,7 @@ export class CaseDetailsComponent {
     this.isOpening = true;
     this.reelItems = Array.from({ length: 15 }, () => this.economy.chooseDrop(crate) ?? winner);
     this.reelItems[14] = winner;
-    this.openingTimer = setTimeout(() => {
+    setTimeout(() => {
       try {
         this.economy.completeOpening(crate, winner, cost);
         this.wonItem = winner;
