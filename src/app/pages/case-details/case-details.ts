@@ -61,8 +61,8 @@ export class CaseDetailsComponent {
       return;
     }
     this.isOpening = true;
-    this.reelItems = Array.from({ length: 22 }, () => this.economy.chooseDrop(crate) ?? winner);
-    this.reelItems[21] = winner;
+    this.reelItems = Array.from({ length: 15 }, () => this.economy.chooseDrop(crate) ?? winner);
+    this.reelItems[14] = winner;
     this.openingTimer = setTimeout(() => {
       try {
         this.economy.completeOpening(crate, winner, cost);
