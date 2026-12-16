@@ -6,7 +6,7 @@
       <h1>{{ crate.name }}</h1>
       <p>Explore every item that can drop from this container, ordered from the lowest to the highest rarity.</p>
       <div class="case-purchase-row"><div class="case-cost"><small>DEMO OPEN PRICE</small><strong>¢ {{ casePrice(crate) | number:'1.2-2' }}</strong></div><button class="open-button" type="button" [disabled]="isOpening" (click)="openCase(crate)">{{ isOpening ? 'OPENING…' : 'OPEN CASE' }} <span>↗</span></button></div>
-      <small class="open-note">Balance: ¢ {{ (balance$ | async) ?? 0 | number:'1.2-2' }} · One opening deducts the displayed demo price.</small>
+      <small class="open-note">Balance: ¢ {{ ((balance$ | async) ?? 0) | number:'1.2-2' }} · One opening deducts the displayed demo price.</small>
       @if (openingError) { <p class="opening-error" role="alert">{{ openingError }}</p> }
     </div>
     <div class="case-hero-art"><div class="case-art-glow"></div><img [src]="crate.image" [alt]="crate.name" /></div>
