@@ -17,6 +17,7 @@ export interface CsgoCrate {
   image: string;
   description?: string;
   type?: string;
+  market_hash_name?: string | null;
   contains?: CsgoCrateItem[];
   contains_rare?: CsgoCrateItem[];
 }
