@@ -43,7 +43,7 @@ export class Cs2PricesService {
   }
 
   priceForCrate(crate: CsgoCrate): MarketPriceQuote | null {
-    return this.findExact(crate.name);
+    return this.findExact(crate.market_hash_name ?? crate.name);
   }
 
   priceForItem(item: CsgoCrateItem): MarketPriceQuote | null {
