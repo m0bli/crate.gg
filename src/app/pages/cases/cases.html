@@ -5,11 +5,11 @@
   @if (crates.length) {
     <section class="crate-grid" aria-label="Available weapon cases">
       @for (crate of crates; track trackCrate($index, crate)) {
-        <article class="crate-card">
+        <a class="crate-card" [routerLink]="['/cases', crate.id]">
           <div class="crate-art"><img [src]="crate.image" [alt]="crate.name" loading="lazy" /></div>
           <div class="crate-details"><h2>{{ crate.name }}</h2><span>WEAPON CASE</span></div>
-          <div class="crate-card-foot"><span class="api-tag">API ITEM</span><span class="not-openable">Preview only</span></div>
-        </article>
+          <div class="crate-card-foot"><span class="api-tag">VIEW DROPS</span><span class="not-openable">View contents ↗</span></div>
+        </a>
       }
     </section>
   } @else {
