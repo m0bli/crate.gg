@@ -138,3 +138,13 @@
 .version-link:hover .version-branch-icon { color: #a8e96b; }
 .version-link .version span { margin-left: 5px; }
 
+
+/* Routed application shell */
+.routed-content { min-height: calc(100vh - 70px); display: flex; flex-direction: column; }
+.routed-content > router-outlet + * { display: block; flex: 1 0 auto; }
+.profile-link { display: grid; place-items: center; text-decoration: none; }
+.breadcrumb-current { color: #e0e8dd !important; }
+@media (max-width: 760px) {
+  .routed-content { min-height: calc(100vh - 58px); }
+  .sidebar { display: flex; }
+}
