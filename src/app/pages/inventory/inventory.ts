@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { AsyncPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DemoEconomyService, InventoryEntry } from '../../services/demo-economy';
+import { Cs2PricesService, MarketPriceQuote } from '../../services/cs2-prices';
 
 @Component({
   selector: 'app-inventory',
@@ -12,7 +13,9 @@ import { DemoEconomyService, InventoryEntry } from '../../services/demo-economy'
 })
 export class InventoryComponent {
   private readonly economy = inject(DemoEconomyService);
+  private readonly prices = inject(Cs2PricesService);
   readonly inventory$ = this.economy.inventory$;
+  readonly marketSnapshot$ = this.prices.snapshot$;
   readonly filters = ['All items', 'Knives', 'Rifles', 'Pistols', 'Other'];
   activeFilter = 'All items';
 
@@ -27,6 +30,14 @@ export class InventoryComponent {
 
   rareCount(items: InventoryEntry[]): number {
     return items.filter((entry) => /covert|extraordinary|contraband/.test((entry.item.rarity?.name ?? '').toLowerCase())).length;
+  }
+
+  itemQuote(entry: InventoryEntry): MarketPriceQuote | null {
+    return this.prices.priceForItem(entry.item);
+  }
+
+  collectionValue(items: InventoryEntry[]): number {
+    return items.reduce((total, entry) => total + (this.itemQuote(entry)?.price ?? 0), 0);
   }
 
   trackEntry(_index: number, entry: InventoryEntry): string { return entry.uid; }
