@@ -4,14 +4,18 @@ import { BehaviorSubject, Observable, catchError, of, shareReplay, tap } from 'r
 import { CsgoCrate, CsgoCrateItem } from './csgo-api';
 
 type PriceSource = { ask?: number | null; bid?: number | null };
-interface MarketItem {
+interface MarketPriceVariant {
   market_hash_name?: string;
+  name?: string;
   steam?: PriceSource | null;
   csfloat?: PriceSource | null;
   skinport?: PriceSource | null;
   buff?: PriceSource | null;
   youpin?: PriceSource | null;
   c5game?: PriceSource | null;
+}
+interface MarketItem extends MarketPriceVariant {
+  variants?: Record<string, MarketPriceVariant>;
 }
 export interface MarketPriceSnapshot {
   response_time?: string;
@@ -50,8 +54,23 @@ export class Cs2PricesService {
     const snapshot = this.snapshotSubject.value;
     if (!snapshot) return null;
 
-    const exact = this.findExact(item.name);
-    if (exact) return exact;
+    const exactKey = Object.keys(snapshot.items).find((key) => this.normalize(key) === this.normalize(item.name));
+    if (exactKey) {
+      const exactItem = snapshot.items[exactKey];
+      if (item.phase && exactItem.variants) {
+        const phaseKey = Object.keys(exactItem.variants).find((key) =>
+          this.normalize(key) === this.normalize(item.phase ?? '')
+          || this.normalize(exactItem.variants?.[key].name ?? '') === this.normalize(item.phase ?? '')
+        );
+        const phase = phaseKey ? exactItem.variants[phaseKey] : undefined;
+        if (phase) {
+          const phaseQuote = this.quoteFor(phase.market_hash_name ?? phase.name ?? `${exactKey} | ${item.phase}`, phase);
+          if (phaseQuote) return phaseQuote;
+        }
+      }
+      const exactQuote = this.quoteFor(exactKey, exactItem);
+      if (exactQuote) return exactQuote;
+    }
 
     // Drop metadata omits randomized wear. Match supported wear variants and
     // label the result as a starting price instead of implying exact wear.
@@ -75,7 +94,7 @@ export class Cs2PricesService {
     return exactKey ? this.quoteFor(exactKey, snapshot.items[exactKey]) : null;
   }
 
-  private quoteFor(name: string, item: MarketItem): MarketPriceQuote | null {
+  private quoteFor(name: string, item: MarketPriceVariant): MarketPriceQuote | null {
     const sources: Array<[string, PriceSource | null | undefined]> = [
       ['Steam', item.steam],
       ['CSFloat', item.csfloat],
