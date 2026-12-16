@@ -1,13 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { AsyncPipe, DecimalPipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { BehaviorSubject, combineLatest, map, of, catchError, startWith } from 'rxjs';
 import { CsgoApiService, CsgoCrate } from '../../services/csgo-api';
 
 @Component({
   selector: 'app-cases',
   standalone: true,
-  imports: [AsyncPipe, DecimalPipe, FormsModule],
+  imports: [AsyncPipe, DecimalPipe],
   templateUrl: './cases.html',
   styleUrl: './cases.css'
 })
@@ -17,7 +16,7 @@ export class CasesComponent {
   private readonly typeSubject = new BehaviorSubject('all');
 
   get searchTerm(): string { return this.searchSubject.value; }
-  set searchTerm(value: string) { this.searchSubject.next(value); }
+  onSearchInput(value: string): void { this.searchSubject.next(value); }
   get selectedType(): string { return this.typeSubject.value; }
   set selectedType(value: string) { this.typeSubject.next(value); }
 
