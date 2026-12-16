@@ -19,6 +19,7 @@ export class CaseDetailsComponent {
   readonly balance$ = this.economy.balance$;
   isOpening = false;
   reelItems: CsgoCrateItem[] = [];
+  readonly reelWinnerIndex = 36;
   wonItem: CsgoCrateItem | null = null;
   openingError = '';
 
@@ -53,15 +54,21 @@ export class CaseDetailsComponent {
       this.openingError = 'Not enough demo balance. Add funds in the top bar to open this case.';
       return;
     }
+
     const winner = this.economy.chooseDrop(crate);
     const pool = [...(crate.contains ?? []), ...(crate.contains_rare ?? [])];
     if (!winner || !pool.length) {
       this.openingError = 'This case has no drop data available, so it cannot be opened.';
       return;
     }
+
     this.isOpening = true;
-    this.reelItems = Array.from({ length: 15 }, () => this.economy.chooseDrop(crate) ?? winner);
-    this.reelItems[14] = winner;
+    const reelLength = 45;
+    this.reelItems = Array.from({ length: reelLength }, () => this.economy.chooseDrop(crate) ?? winner);
+    this.reelItems[this.reelWinnerIndex] = winner;
+
+    // Keep the result fixed before the animation starts, so the reel always
+    // stops on the exact item that is added to the inventory.
     setTimeout(() => {
       try {
         this.economy.completeOpening(crate, winner, cost);
@@ -70,6 +77,6 @@ export class CaseDetailsComponent {
         this.openingError = 'The opening could not be saved. Please try again.';
       }
       this.isOpening = false;
-    }, 4800);
+    }, 5600);
   }
 }
