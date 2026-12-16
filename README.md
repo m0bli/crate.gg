@@ -16,7 +16,8 @@ A fan-made, frontend-first CS-style collection browser and case opening simulato
 
 ```bash
 npm install
-npm start
+ng build
+ng serve
 ```
 
 Open [http://localhost:4200](http://localhost:4200).
