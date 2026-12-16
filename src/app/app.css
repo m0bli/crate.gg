@@ -148,3 +148,5 @@
   .routed-content { min-height: calc(100vh - 58px); }
   .sidebar { display: flex; }
 }
+
+.balance-add{display:flex;align-items:center;gap:4px;padding:3px;border:1px solid #35442f;border-radius:6px;background:#121914}.balance-add input{width:55px;min-width:0;border:0;outline:0;background:transparent;color:#dce8d5;font:inherit;font-size:9px;text-align:center}.balance-add button{min-height:25px;padding:0 7px;border:0;border-radius:4px;background:#b7f36b;color:#172110;font-size:8px;font-weight:900;cursor:pointer}.balance-add button:hover{background:#d0ff91}@media(max-width:520px){.top-actions{gap:7px}.balance-add input{width:37px}.balance-add button{padding:0 5px}.balance{gap:4px;padding:6px}.balance-label{display:none}}
