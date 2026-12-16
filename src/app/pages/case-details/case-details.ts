@@ -4,12 +4,6 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { combineLatest, map, of, catchError, switchMap } from 'rxjs';
 import { CsgoApiService, CsgoCrate, CsgoCrateItem } from '../../services/csgo-api';
 
-interface DropGroup {
-  name: string;
-  color: string;
-  items: CsgoCrateItem[];
-}
-
 @Component({
   selector: 'app-case-details',
   standalone: true,
@@ -31,21 +25,37 @@ export class CaseDetailsComponent {
     catchError(() => of(null))
   );
 
-  readonly rarityOrder = ['Mil-Spec Grade', 'Industrial Grade', 'Restricted', 'Classified', 'Covert'];
+  private readonly rarityOrder = [
+    'mil-spec grade',
+    'industrial grade',
+    'high grade',
+    'restricted',
+    'remarkable',
+    'classified',
+    'exotic',
+    'covert',
+    'extraordinary',
+    'contraband'
+  ];
 
-  getDropGroups(crate: CsgoCrate): DropGroup[] {
-    const groups = new Map<string, DropGroup>();
-    for (const item of crate.contains ?? []) {
-      const name = item.rarity?.name ?? 'Other';
-      const color = item.rarity?.color ?? '#9aa397';
-      if (!groups.has(name)) groups.set(name, { name, color, items: [] });
-      groups.get(name)!.items.push(item);
-    }
-    return [...groups.values()].sort((a, b) => {
-      const aIndex = this.rarityOrder.indexOf(a.name);
-      const bIndex = this.rarityOrder.indexOf(b.name);
-      return (aIndex < 0 ? 99 : aIndex) - (bIndex < 0 ? 99 : bIndex);
+  getItems(crate: CsgoCrate): CsgoCrateItem[] {
+    return [...(crate.contains ?? [])].sort((a, b) => {
+      const aRarity = (a.rarity?.name ?? '').toLowerCase();
+      const bRarity = (b.rarity?.name ?? '').toLowerCase();
+      const aIndex = this.rarityOrder.indexOf(aRarity);
+      const bIndex = this.rarityOrder.indexOf(bRarity);
+      const aRank = aIndex < 0 ? this.rarityOrder.length : aIndex;
+      const bRank = bIndex < 0 ? this.rarityOrder.length : bIndex;
+      return aRank - bRank || a.name.localeCompare(b.name);
     });
+  }
+
+  getRareItem(crate: CsgoCrate): CsgoCrateItem | null {
+    return crate.contains_rare?.[0] ?? null;
+  }
+
+  getAdditionalRareCount(crate: CsgoCrate): number {
+    return Math.max((crate.contains_rare?.length ?? 0) - 1, 0);
   }
 
   trackItem(_index: number, item: CsgoCrateItem): string {
